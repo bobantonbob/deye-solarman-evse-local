@@ -1,13 +1,13 @@
 name: "Deye EVSE 1P Custom"
-description: "Custom profile for single-phase Deye EV charger via Solarman logger"
+description: "Local control and monitoring of a single-phase Deye EV charger through a Solarman logger"
 
 requests:
-  - start: 0x0012
-    end: 0x0012
+  - start: 0x0000
+    end: 0x004F
     mb_functioncode: 0x03
 
 parameters:
-  - group: "Deye EVSE"
+  - group: "EVSE Control"
     items:
       - name: "EVSE Power Limit"
         alt: "Задана потужність зарядки"
@@ -37,3 +37,118 @@ parameters:
         rule: 1
         scale: 1
         registers: [0x0012]
+
+      - name: "EVSE Current Limit"
+        alt: "Заданий струм зарядки"
+        platform: sensor
+        class: "current"
+        state_class: "measurement"
+        uom: "A"
+        icon: "mdi:current-ac"
+        rule: 1
+        scale: 0.004347826
+        rounding: 1
+        registers: [0x0012]
+
+  - group: "EVSE Live Data"
+    items:
+      - name: "EVSE Actual Power"
+        alt: "Фактична потужність зарядки"
+        platform: sensor
+        class: "power"
+        state_class: "measurement"
+        uom: "W"
+        icon: "mdi:flash"
+        rule: 1
+        scale: 10
+        registers: [0x0026]
+
+      - name: "EVSE Charging Voltage"
+        alt: "Напруга під час заряджання"
+        platform: sensor
+        class: "voltage"
+        state_class: "measurement"
+        uom: "V"
+        icon: "mdi:sine-wave"
+        rule: 1
+        scale: 0.1
+        rounding: 1
+        registers: [0x002C]
+
+      - name: "EVSE Charging Current"
+        alt: "Фактичний струм зарядки"
+        platform: sensor
+        class: "current"
+        state_class: "measurement"
+        uom: "A"
+        icon: "mdi:current-ac"
+        rule: 1
+        scale: 0.1
+        rounding: 1
+        registers: [0x002F]
+
+      - name: "EVSE Supply Voltage"
+        alt: "Напруга живлення зарядної станції"
+        platform: sensor
+        class: "voltage"
+        state_class: "measurement"
+        uom: "V"
+        icon: "mdi:transmission-tower"
+        rule: 1
+        scale: 0.1
+        rounding: 1
+        registers: [0x0029]
+
+  - group: "EVSE Status"
+    items:
+      - name: "EVSE Operating Code"
+        alt: "Код робочого стану"
+        platform: sensor
+        icon: "mdi:state-machine"
+        rule: 1
+        scale: 1
+        registers: [0x0024]
+
+      - name: "EVSE Status Raw"
+        alt: "Сирий код стану"
+        platform: sensor
+        icon: "mdi:information-outline"
+        rule: 1
+        scale: 1
+        registers: [0x0039]
+
+      - name: "EVSE Charging Flag"
+        alt: "Прапорець активності зарядки"
+        platform: sensor
+        icon: "mdi:ev-plug-type1"
+        rule: 1
+        scale: 1
+        registers: [0x004D]
+
+      - name: "EVSE Session Flag"
+        alt: "Прапорець стану сесії"
+        platform: sensor
+        icon: "mdi:car-clock"
+        rule: 1
+        scale: 1
+        registers: [0x004E]
+
+  - group: "EVSE Diagnostics"
+    items:
+      - name: "EVSE Rated Power"
+        alt: "Номінальна потужність зарядної станції"
+        platform: sensor
+        class: "power"
+        uom: "W"
+        icon: "mdi:ev-station"
+        rule: 1
+        scale: 1
+        registers: [0x0038]
+
+      - name: "EVSE Device Address"
+        alt: "Modbus-адреса зарядної станції"
+        platform: sensor
+        icon: "mdi:numeric"
+        rule: 1
+        scale: 1
+        registers: [0x0022]
