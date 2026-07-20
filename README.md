@@ -256,3 +256,33 @@ sudo systemctl status deye-evse-api.service --no-pager
 ## Відмова від відповідальності
 
 Це неофіційний community-проєкт, не пов’язаний із Deye або Solarman. Усі зміни ви виконуєте на власний ризик. Неправильний запис у Modbus-регістри може змінити службові параметри пристрою.
+
+## Contributions are welcome
+
+This project is still under active investigation.
+
+The currently documented registers were discovered through controlled
+experiments with different charging states, power limits and current levels.
+There may be additional registers for:
+
+- session energy;
+- charging duration;
+- cable and vehicle states;
+- alarms and fault codes;
+- charger temperature;
+- schedules and charging modes.
+
+Pull requests, register dumps, test results and documentation improvements
+are welcome.
+
+When submitting test results, please include:
+
+- EVSE model;
+- firmware version, if known;
+- Solarman logger model;
+- Modbus slave ID;
+- charger state during the test;
+- requested current or power;
+- register values before and after the change.
+
+Do not publish logger serial numbers, passwords, tokens or public IP addresses.
