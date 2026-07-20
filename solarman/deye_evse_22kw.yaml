@@ -1,0 +1,39 @@
+name: "Deye EVSE 1P Custom"
+description: "Custom profile for single-phase Deye EV charger via Solarman logger"
+
+requests:
+  - start: 0x0012
+    end: 0x0012
+    mb_functioncode: 0x03
+
+parameters:
+  - group: "Deye EVSE"
+    items:
+      - name: "EVSE Power Limit"
+        alt: "Задана потужність зарядки"
+        platform: number
+        class: "power"
+        state_class: "measurement"
+        uom: "W"
+        icon: "mdi:ev-station"
+        rule: 1
+        scale: 1
+        registers: [0x0012]
+        configurable:
+          min: 0
+          max: 6900
+          step: 230
+        range:
+          min: 0
+          max: 6900
+
+      - name: "EVSE Power Limit Sensor"
+        alt: "Поточне задане обмеження"
+        platform: sensor
+        class: "power"
+        state_class: "measurement"
+        uom: "W"
+        icon: "mdi:lightning-bolt"
+        rule: 1
+        scale: 1
+        registers: [0x0012]

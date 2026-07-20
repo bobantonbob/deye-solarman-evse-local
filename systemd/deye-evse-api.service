@@ -1,0 +1,18 @@
+[Unit]
+Description=Deye EV Charger Local API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ha
+WorkingDirectory=/home/ha/deye_evse_test
+EnvironmentFile=/home/ha/deye_evse_test/.env
+ExecStart=/home/ha/deye_evse_test/venv/bin/python /home/ha/deye_evse_test/evse_api.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+# Add with: rest_command: !include rest_commands.yaml
+# Replace 192.168.1.XXX with the host running evse_api.py.
+
+evse_set_current:
+  url: "http://192.168.1.XXX:8765/set"
+  method: POST
+  content_type: "application/json"
+  payload: '{"amps": {{ amps | int }}}'
+
+evse_start:
+  url: "http://192.168.1.XXX:8765/start"
+  method: POST
+  content_type: "application/json"
+  payload: '{"amps": {{ amps | default(6) | int }}}'
+
+evse_stop:
+  url: "http://192.168.1.XXX:8765/stop"
+  method: POST
+  content_type: "application/json"
