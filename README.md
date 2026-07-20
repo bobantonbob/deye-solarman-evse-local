@@ -1,5 +1,71 @@
 # Deye EVSE → Home Assistant через Solarman (локально, без хмари)
 
+# Deye EVSE Local Integration for Home Assistant
+
+Local control and monitoring of a Deye single-phase EV charger through a Solarman Wi-Fi logger, without using the Deye cloud.
+
+<p align="center">
+  <img src="docs/images/deye-evse-device.webp"
+       alt="Deye SUN-EVSE22K01-EU EV charger"
+       width="420">
+</p>
+
+## Home Assistant result
+
+The custom Solarman profile exposes local control and real-time monitoring entities directly in Home Assistant.
+
+Available entities include:
+
+- requested charging power;
+- calculated requested current;
+- actual charging power;
+- actual charging current;
+- charging voltage;
+- supply voltage;
+- charging state flags;
+- EVSE operating status;
+- rated charger power;
+- Modbus slave address.
+
+<p align="center">
+  <img src="docs/images/home-assistant-evse-sensors.png"
+       alt="Deye EVSE sensors in Home Assistant"
+       width="420">
+</p>
+
+## Local charging-power control
+
+Charging power is controlled by writing directly to holding register `0x0012`.
+
+- `0 W` stops charging;
+- each `230 W` step represents approximately `1 A`;
+- the configured range is `0–6900 W`;
+- the supported charging-current range is approximately `5–30 A`.
+
+The new value is written immediately. Monitoring entities are refreshed by the Solarman integration on its normal polling interval.
+
+<p align="center">
+  <img src="docs/images/home-assistant-evse-control.png"
+       alt="Deye EVSE charging power control in Home Assistant"
+       width="420">
+</p>
+
+## Solarman configuration
+
+Example connection settings:
+
+- Transport: `TCP`
+- Port: `8899`
+- Profile: `custom/deye_evse_22kw.yaml`
+- Modbus slave ID: `3`
+
+Use the local IP address assigned to your own Solarman logger.
+
+<p align="center">
+  <img src="docs/images/solarman-evse-configuration.png"
+       alt="Solarman configuration for Deye EVSE"
+       width="420">
+</p>
 Локальна інтеграція **однофазної зарядної станції Deye EVSE** з Home Assistant через Solarman V5 / Modbus TCP-тунель на порту `8899`.
 
 Цей репозиторій документує повний шлях: Home Assistant знаходить Solarman-логер, але не має готового профілю зарядної станції; ми перевіряємо локальне підключення, визначаємо Modbus-параметри, підтверджуємо регістр читання/запису та додаємо власний YAML-профіль у `ha-solarman`.
@@ -17,17 +83,38 @@
 - автозапуск API через `systemd`;
 - безпечні read-only утиліти для перевірки та сканування регістрів.
 
+## Confirmed Modbus register map
+
+| Register | Decimal | Description              |   Scale |
+| -------- | ------: | ------------------------ | ------: |
+| `0x0012` |      18 | Requested charging power |   `1 W` |
+| `0x0026` |      38 | Actual charging power    |  `10 W` |
+| `0x0029` |      41 | EVSE supply voltage      | `0.1 V` |
+| `0x002C` |      44 | Charging voltage         | `0.1 V` |
+| `0x002F` |      47 | Charging current         | `0.1 A` |
+| `0x0038` |      56 | Rated EVSE power         |   `1 W` |
+| `0x0039` |      57 | Raw operating status     |     raw |
+| `0x004D` |      77 | Charging activity flag   |     raw |
+| `0x004E` |      78 | Session-state flag       |     raw |
+
+Observed state values:
+
+| Condition      | Status raw | Charging flag | Session flag |
+| -------------- | ---------: | ------------: | -----------: |
+| Charging       |      `416` |           `0` |          `0` |
+| Stopped / idle |      `641` |           `1` |          `1` |
+
 ## Підтверджені параметри тестового пристрою
 
-| Параметр | Значення |
-|---|---:|
-| Тип | однофазна EVSE |
-| Solarman port | `8899` |
-| Modbus Slave ID | `3` |
-| Holding register | `18` (`0x0012`) |
-| Читання | FC03 |
-| Запис | FC16 / Write Multiple Holding Registers |
-| Значення регістра | задана потужність у ватах |
+| Параметр          |                                Значення |
+| ----------------- | --------------------------------------: |
+| Тип               |                          однофазна EVSE |
+| Solarman port     |                                  `8899` |
+| Modbus Slave ID   |                                     `3` |
+| Holding register  |                         `18` (`0x0012`) |
+| Читання           |                                    FC03 |
+| Запис             | FC16 / Write Multiple Holding Registers |
+| Значення регістра |               задана потужність у ватах |
 
 Для однофазної зарядки використовується наближення:
 
@@ -36,14 +123,14 @@ power_w = current_a × 230
 ```
 
 | Струм | Значення регістра |
-|---:|---:|
-| стоп | `0 W` |
-| 5 A | `1150 W` |
-| 6 A | `1380 W` |
-| 10 A | `2300 W` |
-| 16 A | `3680 W` |
-| 25 A | `5750 W` |
-| 30 A | `6900 W` |
+| ----: | ----------------: |
+|  стоп |             `0 W` |
+|   5 A |          `1150 W` |
+|   6 A |          `1380 W` |
+|  10 A |          `2300 W` |
+|  16 A |          `3680 W` |
+|  25 A |          `5750 W` |
+|  30 A |          `6900 W` |
 
 ## Важливо перед початком
 
